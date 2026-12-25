@@ -1,0 +1,30 @@
+{
+  "name": "pingpong-cms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "好逑 · 喂，好球！（全栈工程：手册站 + 管理后台 + NestJS API）",
+  "workspaces": [
+    "server",
+    "web",
+    "admin"
+  ],
+  "scripts": {
+    "setup": "npm install && npm run db:setup && npm run seed",
+    "db:setup": "npm run prisma:generate -w @pingpong/server && npm run prisma:push -w @pingpong/server",
+    "db:reset": "npm run db:reset -w @pingpong/server",
+    "seed": "npm run seed -w @pingpong/server",
+    "dev:server": "npm run dev -w @pingpong/server",
+    "dev:web": "npm run dev -w @pingpong/web",
+    "dev:admin": "npm run dev -w @pingpong/admin",
+    "start": "npm run start -w @pingpong/server",
+    "build": "npm run build -w @pingpong/server && npm run build -w @pingpong/web && npm run build -w @pingpong/admin",
+    "preview:web": "npm run preview -w @pingpong/web",
+    "preview:admin": "npm run preview -w @pingpong/admin"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "devDependencies": {
+    "rollup": "npm:@rollup/wasm-node@^4.71.1"
+  }
+}

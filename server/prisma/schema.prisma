@@ -1,0 +1,141 @@
+// ============================================================================
+// 好逑 · Prisma Schema
+// 当前连接远程 MySQL（provider = mysql，连接串见 server/.env 的 DATABASE_URL）。
+// 长 JSON 文本字段统一用 @db.Text，避免 MySQL 默认 VARCHAR(191) 截断。
+//
+// --- 切换到 PostgreSQL 的改法 -------------------------------------------------
+// 1) 把下面 datasource 的 provider 改成 "postgresql"；
+// 2) 把 Fault 里的 symptoms / causes / harms / keyPoints / practiceNotes /
+//    relatedFaultIds、Symptom.aliases 从 String（JSON 字符串）改成原生数组
+//    String[] / Int[]，并删除 src/common/list.ts 的 parseList/stringifyList
+//    转换（服务层已把它们集中在一处，替换成本极低）；
+// 3) .env 改为 DATABASE_URL="postgresql://user:pass@localhost:5432/pingpong?schema=public"
+// 4) npx prisma migrate dev --name init && npm run seed
+//
+// 之所以默认用 JSON 字符串存数组：SQLite 不支持标量数组类型，用字符串可让
+// 同一份 schema 在两种数据库间保持行为一致。
+// ============================================================================
+
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/// 后台管理员
+model AdminUser {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  passwordHash String
+  displayName  String    @default("管理员")
+  role         String    @default("ADMIN") // ADMIN | EDITOR
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+/// 分类：技术分类（正手攻球、反手…）与症状分类（球总下网…）共用一张表，用 type 区分
+model Category {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  type        String   @default("TECH") // TECH | SYMPTOM
+  description String   @default("")
+  icon        String   @default("")
+  sortOrder   Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  faults  FaultCategory[]
+  symptom Symptom? // type = SYMPTOM 时，与该分类绑定的自查症状项
+
+  @@index([type, sortOrder])
+}
+
+/// 错误动作（八段式内容）
+model Fault {
+  id              Int      @id @default(autoincrement())
+  slug            String   @unique // 沿用原手册的 e1 ~ e8
+  name            String // ① 错误名称
+  summary         String   @default("") // 一句话概括
+  aliases         String   @default("[]") // 口语俗称 string[]（JSON），参与搜索
+  symptoms        String   @default("[]") // ② 常见表现 string[]（JSON）
+  causes          String   @default("[]") // ③ 为什么会出现 string[]
+  harms           String   @default("[]") // ④ 危害 string[]
+  keyPoints       String   @default("[]") // ⑤ 正确要领 string[]
+  practiceNotes   String   @default("[]") // ⑦ 练习注意事项 string[]
+  relatedFaultIds String   @default("[]") // ⑧ 相关错误 int[]（本表 id，JSON）
+  status          String   @default("PUBLISHED") // PUBLISHED 上架 | DRAFT 下架
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  practices    Practice[]
+  categories   FaultCategory[]
+  symptomLinks FaultSymptom[]
+
+  @@index([status, sortOrder])
+}
+
+/// 错误 × 技术分类（多对多）
+model FaultCategory {
+  faultId    Int
+  categoryId Int
+  fault      Fault    @relation(fields: [faultId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([faultId, categoryId])
+  @@index([categoryId])
+}
+
+/// 纠正练习方法（⑥ 段），type 区分徒手 / 有球
+model Practice {
+  id        Int    @id @default(autoincrement())
+  faultId   Int
+  type      String @default("BARE") // BARE 徒手 | BALL 有球
+  content   String @db.Text
+  setsReps  String @default("")
+  sortOrder Int    @default(0)
+
+  fault Fault @relation(fields: [faultId], references: [id], onDelete: Cascade)
+
+  @@index([faultId, type, sortOrder])
+}
+
+/// 自查症状项
+model Symptom {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique // s1 ~ s10
+  name        String
+  description String   @default("")
+  aliases     String   @default("[]") // 口语别名 string[]（JSON），参与搜索
+  isCore      Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  categoryId  Int?     @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category   Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  faultLinks FaultSymptom[]
+
+  @@index([sortOrder])
+}
+
+/// 症状 × 错误的权重关联（快速自查的打分依据）
+model FaultSymptom {
+  id        Int   @id @default(autoincrement())
+  faultId   Int
+  symptomId Int
+  weight    Float @default(0.5)
+
+  fault   Fault   @relation(fields: [faultId], references: [id], onDelete: Cascade)
+  symptom Symptom @relation(fields: [symptomId], references: [id], onDelete: Cascade)
+
+  @@unique([faultId, symptomId])
+  @@index([symptomId])
+}
