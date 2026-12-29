@@ -106,7 +106,7 @@ export class FaultsService {
     ]);
     const symptomById = new Map(symptoms.map((s) => [s.id, s]));
 
-    const results = faults
+    const ranked = faults
       .map((f) => {
         const d: any = serializeFault(f);
         let score = 0;
@@ -168,8 +168,16 @@ export class FaultsService {
         };
       })
       .filter((r) => r.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, limit);
+      .sort((a, b) => b.score - a.score);
+
+    // 原始 score 只用于排序；对外展示的 relevance 换算成相对匹配度（第 1 名为 100，其余按比例，1~100）
+    const topScore = ranked.length ? ranked[0].score : 0;
+    const results = ranked.slice(0, limit).map((r) => ({
+      ...r,
+      relevance: topScore > 0
+        ? Math.max(1, Math.min(100, Math.round((r.score / topScore) * 100)))
+        : 0,
+    }));
 
     return { query: keyword, total: results.length, results };
   }
@@ -203,7 +211,7 @@ export class FaultsService {
       });
     }
 
-    const results = [...grouped.values()]
+    const ranked = [...grouped.values()]
       .map((item) => {
         const sum = item.matched.reduce((acc, m) => acc + m.weight, 0);
         return {
@@ -216,9 +224,33 @@ export class FaultsService {
           matched: item.matched.sort((a, b) => b.weight - a.weight),
         };
       })
-      .sort((a, b) => b.score - a.score || a.matchedCount - b.matchedCount || a.id - b.id);
+      // 同分时命中症状多的排前面：命中越多，说明越贴近你描述的情况
+      .sort((a, b) => b.score - a.score || b.matchedCount - a.matchedCount || a.id - b.id);
+
+    // 推荐集：第 1 名必推荐；其余条目分数需达到第 1 名的约 0.85 倍才纳入，最多 3 条，至少保留 1 条
+    const topScore = ranked[0]?.score ?? 0;
+    const threshold = topScore * 0.85;
+    let recommendedCount = 0;
+    const results = ranked.map((item, idx) => {
+      const recommended = idx === 0 || (recommendedCount < 3 && item.score >= threshold);
+      if (recommended) recommendedCount += 1;
+      return {
+        ...item,
+        recommended,
+        reason: this.selfCheckReason(item.matched, idx === 0),
+      };
+    });
 
     return { symptomIds: ids, total: results.length, results };
+  }
+
+  /** 把命中的症状名拼成一句口语化理由，不对外暴露内部计分 */
+  private selfCheckReason(matched: { name: string }[], isTop: boolean) {
+    const names = matched.slice(0, 3).map((m) => m.name).filter(Boolean);
+    const quoted = names.length ? `「${names.join('、')}」` : '你说的这些情况';
+    return isTop
+      ? `你说到${quoted}，这条最贴合，建议先从这个动作改起。`
+      : `和${quoted}也有些关系，把最贴合的那条改完再回来看它。`;
   }
 
   // ------------------------------------------------------------------ 管理侧

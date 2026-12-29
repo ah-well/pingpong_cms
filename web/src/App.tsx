@@ -93,12 +93,14 @@ export default function App() {
         </div>
 
         <div className="content">
-          {route.name === 'home' && <HomePage />}
-          {route.name === 'fault' && <FaultDetailPage slug={route.param} onToast={setToast} />}
-          {route.name === 'tech' && <TechPage slug={route.param} techs={techs} />}
-          {route.name === 'sym' && <SymptomPage id={route.param} symptoms={symptoms} />}
-          {route.name === 'check' && <SelfCheckPage />}
-          {route.name === 'search' && <SearchPage initialQuery={route.q} />}
+          <div className="page-enter" key={activeKey}>
+            {route.name === 'home' && <HomePage />}
+            {route.name === 'fault' && <FaultDetailPage slug={route.param} onToast={setToast} />}
+            {route.name === 'tech' && <TechPage slug={route.param} techs={techs} />}
+            {route.name === 'sym' && <SymptomPage id={route.param} symptoms={symptoms} />}
+            {route.name === 'check' && <SelfCheckPage />}
+            {route.name === 'search' && <SearchPage initialQuery={route.q} />}
+          </div>
         </div>
       </main>
 

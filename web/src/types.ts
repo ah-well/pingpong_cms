@@ -63,7 +63,10 @@ export interface SearchHit {
   name: string;
   summary: string;
   techNames: string[];
+  /** 内部计分，仅用于排序，不展示 */
   score: number;
+  /** 相对匹配度：第 1 名为 100，其余按比例换算，范围 1-100 */
+  relevance: number;
   matched: { field: string; text: string }[];
 }
 
@@ -81,6 +84,10 @@ export interface SelfCheckItem {
   score: number;
   matchedCount: number;
   matched: { symptomId: number; slug: string; name: string; weight: number }[];
+  /** 是否属于「先练这 1-3 条」的推荐集 */
+  recommended: boolean;
+  /** 口语化推荐理由，由命中的症状名生成 */
+  reason: string;
 }
 
 export interface SelfCheckResponse {

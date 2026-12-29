@@ -50,6 +50,7 @@ export default function Sidebar({ techs, symptoms, activeKey, open, onClose }: P
 
       <div className="nav-group">
         <p>按症状分类</p>
+        <p className="nav-note">带「核心」的，是球友最常见、也最该先处理的症状。</p>
         {symptoms.map((s) => (
           <a
             key={s.id}
@@ -58,14 +59,18 @@ export default function Sidebar({ techs, symptoms, activeKey, open, onClose }: P
             onClick={onClose}
           >
             <span>{s.name}</span>
-            {s.isCore && <span className="count">核心</span>}
+            {s.isCore && (
+              <span className="count" title="最常见、也最该优先处理的症状">
+                核心
+              </span>
+            )}
           </a>
         ))}
       </div>
 
       <div className="sidebar-foot">
         <div className="foot-brand">好逑</div>
-        业余乒乓动作纠错手册 · 内容由后台管理维护，支持增删改与排序。
+        业余乒乓动作纠错手册 · 别急着全改，先挑一条最像你的，练顺了再看下一条。
       </div>
     </aside>
   );

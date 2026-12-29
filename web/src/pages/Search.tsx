@@ -105,7 +105,7 @@ export default function SearchPage({ initialQuery }: { initialQuery: string }) {
             <h3>
               <Highlight text={hit.name} keyword={submitted} />
             </h3>
-            <span className="score">{hit.score} 分</span>
+            <span className="score">相关度 {hit.relevance}%</span>
           </div>
           <p style={{ margin: '6px 0 0', color: 'var(--text-soft)', fontSize: 13.5 }}>
             <Highlight text={hit.summary} keyword={submitted} />

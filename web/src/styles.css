@@ -259,6 +259,7 @@ button { font-family: inherit; }
 }
 .nav-item .count { font-size: 11.5px; color: var(--side-dim); }
 .nav-item.active .count { color: var(--side-active-text); }
+.nav-note { font-size: 11.5px; line-height: 1.5; color: var(--side-dim); margin: -2px 0 8px; padding: 0 9px; }
 
 .sidebar-foot {
   margin-top: 22px; padding: 12px 10px 0;
@@ -433,6 +434,29 @@ h2.page-title::after {
   display: block; height: 100%; border-radius: 999px;
   background: linear-gradient(90deg, var(--bar-from), var(--bar-to));
 }
+.core-tip { font-size: 12.5px; color: var(--text-mute); margin: -12px 0 18px; }
+
+/* 自查结果分区：推荐集在前，次要集降低视觉权重 */
+.result-group { margin-top: 4px; }
+.group-title {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  margin: 22px 0 10px; font-size: 15.5px;
+}
+.group-title small { font-size: 12px; font-weight: 400; color: var(--text-mute); }
+.group-title.minor { font-size: 13.5px; color: var(--text-mute); margin-top: 20px; }
+.group-title.minor small { font-size: 11.5px; }
+.result-row .reason { margin: 0 0 6px; font-size: 13.5px; color: var(--text-soft); }
+.result-row .result-summary { margin: 0; font-size: 13px; color: var(--text-mute); }
+.minor-list { display: flex; flex-direction: column; gap: 6px; }
+.result-row-minor {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  padding: 9px 12px; border-radius: var(--radius-sm);
+  border: 1px dashed var(--border); background: transparent;
+  color: var(--text-soft); font-size: 13px;
+}
+.result-row-minor:hover { border-color: var(--brand); background: var(--brand-wash); }
+.result-row-minor .minor-name { font-weight: 600; color: var(--text-soft); }
+.result-row-minor .minor-reason { font-size: 12.5px; color: var(--text-mute); }
 
 /* 搜索 */
 .search-box { display: flex; gap: 8px; margin-bottom: 16px; }
@@ -457,11 +481,35 @@ mark {
 }
 .hit-line { font-size: 13.5px; color: var(--text-soft); margin: 4px 0 0; }
 .empty { text-align: center; color: var(--text-mute); padding: 42px 0; font-size: 14px; }
-.loading { color: var(--text-mute); padding: 34px 0; text-align: center; font-size: 14px; }
+/* —— 加载态：three.js 3D 乒乓球拍颠球 —— */
+.loading {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 26px 0 30px; color: var(--text-mute); font-size: 14px;
+}
+/* 画幅 176×124：three.js canvas 挂载前后布局零跳动 */
+.pp3d { width: 176px; height: 124px; }
+.pp3d canvas { display: block; width: 100%; height: 100%; }
+.loading-text { letter-spacing: .02em; }
+
+/* —— 页面切换过渡：路由 key 变化时重放 —— */
+.page-enter { animation: pp-page-in .28s ease-out both; }
+@keyframes pp-page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
+}
 .err {
   color: var(--danger-text); background: var(--danger-soft);
   border: 1px solid var(--danger-border); border-left: 3px solid var(--danger);
   padding: 11px 14px; border-radius: var(--radius-sm); font-size: 13.5px;
+}
+.notice {
+  color: var(--text-soft); background: var(--brand-wash);
+  border: 1px solid var(--border); border-left: 3px solid var(--aux);
+  padding: 10px 13px; border-radius: var(--radius-sm); font-size: 13.5px;
+  margin: 0 0 14px;
 }
 .toast {
   position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%);

@@ -28,7 +28,7 @@ export default function HomePage() {
         <div style={{ flex: '1 1 260px' }}>
           <strong style={{ fontSize: 15 }}>不知道问题在哪？</strong>
           <p style={{ margin: '4px 0 0', color: 'var(--text-soft)', fontSize: 13.5 }}>
-            勾选你打球时出现的情况，系统按症状权重给你排个优先级。
+            勾选你打球时出现的情况，我们帮你挑出最该先练的那 1-3 条。
           </p>
         </div>
         <a className="btn primary" href="#/check">
